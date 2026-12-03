@@ -17,6 +17,7 @@
   "build": {
     "appId": "com.riotaccswitcher.app",
     "productName": "Riot Account Switcher",
+    "electronDist": "node_modules/electron/dist",
     "compression": "maximum",
     "electronLanguages": [
       "en-US"
