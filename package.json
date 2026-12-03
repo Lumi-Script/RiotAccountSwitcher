@@ -49,7 +49,7 @@
       "shortcutName": "Riot Account Switcher",
       "installerIcon": "resources/icon.ico",
       "uninstallerIcon": "resources/icon.ico",
-      "license": "LICENSE",
+      "license": "resources/installer-license.txt",
       "runAfterFinish": true,
       "artifactName": "RiotAccountSwitcher-Setup-${version}.${ext}"
     }
