@@ -1,7 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, shell } from 'electron';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import sharp from 'sharp';
 import { getRankSvg } from '../src/shared/ranks';
 import type {
   AppSettings,
@@ -9,6 +8,7 @@ import type {
   SaveAccountPayload,
   UpdateAccountPayload,
 } from '../src/shared/types';
+import { isRasterizing, rasterizeToPngSizes } from './imageRenderer';
 import { RiotSwitcherEngine } from './riotSwitcher';
 
 app.setName('RiotAccSwitcher');
@@ -47,10 +47,6 @@ function getShortcutRunnerConfig() {
 let mainWindow: BrowserWindow | null = null;
 
 async function createMainWindow(): Promise<void> {
-  const appIconSvg = getRankSvg('challenger', 256);
-  const appIconPng = await sharp(Buffer.from(appIconSvg, 'utf-8')).png().toBuffer();
-  const icon = nativeImage.createFromBuffer(appIconPng);
-
   mainWindow = new BrowserWindow({
     width: 1140,
     height: 760,
@@ -59,7 +55,6 @@ async function createMainWindow(): Promise<void> {
     frame: false,
     backgroundColor: '#090d14',
     title: 'Riot Account Switcher',
-    icon,
     show: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -74,6 +69,17 @@ async function createMainWindow(): Promise<void> {
     mainWindow?.show();
     mainWindow?.focus();
   });
+
+  const appIconSvg = getRankSvg('challenger', 256);
+  void rasterizeToPngSizes(Buffer.from(appIconSvg, 'utf-8'), [256])
+    .then(([{ png }]) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.setIcon(nativeImage.createFromBuffer(png));
+      }
+    })
+    .catch(() => {
+      // Non-fatal if icon rasterization fails
+    });
 
   const devServerUrl = process.env.VITE_DEV_SERVER_URL;
   if (!app.isPackaged && devServerUrl) {
@@ -259,13 +265,13 @@ async function bootstrap(): Promise<void> {
     mainWindow?.close();
   });
 
-  await createMainWindow();
-
   app.on('window-all-closed', () => {
-    if (process.platform !== 'darwin') {
+    if (process.platform !== 'darwin' && !isRasterizing()) {
       app.quit();
     }
   });
+
+  await createMainWindow();
 }
 
 void bootstrap();

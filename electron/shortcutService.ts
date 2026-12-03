@@ -2,7 +2,6 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import sharp from 'sharp';
 import { getRankSvg } from '../src/shared/ranks';
 import type {
   AccountLogo,
@@ -10,6 +9,7 @@ import type {
   CustomImageInput,
   ShortcutResult,
 } from '../src/shared/types';
+import { bufferToDataUrl, rasterizeToPngSizes } from './imageRenderer';
 
 const execFileAsync = promisify(execFile);
 
@@ -87,25 +87,20 @@ export async function saveCustomLogoFile(
 ): Promise<{ fileName: string; dataUrl: string }> {
   await fs.mkdir(iconsDir, { recursive: true });
 
-  let inputBuffer: Buffer;
+  let sourceDataUrl: string;
   if (source.kind === 'path') {
-    inputBuffer = await fs.readFile(source.value);
+    const buf = await fs.readFile(source.value);
+    const ext = path.extname(source.value).toLowerCase().replace('.', '');
+    sourceDataUrl = bufferToDataUrl(buf, ext);
   } else {
-    const match = source.value.match(/^data:image\/[^;]+;base64,(.+)$/);
-    if (!match) {
+    if (!/^data:image\/[^;]+;base64,.+$/.test(source.value)) {
       throw new Error('Invalid custom image data URL.');
     }
-    inputBuffer = Buffer.from(match[1], 'base64');
+    sourceDataUrl = source.value;
   }
 
-  // Normalize any input image (PNG, JPG, WebP, SVG, ICO/TIFF) to a crisp 256x256 PNG
-  const normalizedPng = await sharp(inputBuffer)
-    .resize(256, 256, {
-      fit: 'contain',
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    })
-    .png()
-    .toBuffer();
+  // Normalize any input image (PNG, JPG, WebP, SVG, ICO) to a crisp 256x256 PNG
+  const [{ png: normalizedPng }] = await rasterizeToPngSizes(sourceDataUrl, [256]);
 
   const fileName = `${accountId}.png`;
   const destPath = path.join(iconsDir, fileName);
@@ -146,18 +141,7 @@ export async function generateAccountIco(
     sourceBuffer = await fs.readFile(customPath);
   }
 
-  const pngEntries = await Promise.all(
-    ICO_SIZES.map(async (size) => {
-      const png = await sharp(sourceBuffer)
-        .resize(size, size, {
-          fit: 'contain',
-          background: { r: 0, g: 0, b: 0, alpha: 0 },
-        })
-        .png()
-        .toBuffer();
-      return { size, png };
-    })
-  );
+  const pngEntries = await rasterizeToPngSizes(sourceBuffer, ICO_SIZES);
 
   const icoBuffer = buildIcoFromPngBuffers(pngEntries);
   const icoPath = path.join(iconsDir, `${accountId}.ico`);
