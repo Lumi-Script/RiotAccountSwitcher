@@ -62,6 +62,10 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          shared-key: tauri-win
+          cache-on-failure: true
+          cache-directories: |
+            ~/AppData/Local/tauri
 
       - name: Cache node_modules
         id: cache-modules
