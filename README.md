@@ -2,7 +2,7 @@
 
 A sleek TypeScript + Node.js (Electron + React) account switcher for Riot Games / League of Legends, referencing TcNoAccSwitcher's session-swapping approach. TcNo has become quite bloated due to the focus on being an AIO solution, reducing the time for maintenance of specific launchers or UI improvements.
 
-<img width="2752" height="1536" alt="Banner" src="https://github.com/user-attachments/assets/8a7e72ae-f4d7-4ecd-90de-9737acbfb715" />
+<img width="2752" height="1536" alt="Banner" src="https://github.com/user-attachments/assets/6c9a3ee6-1120-4886-91c2-023b481771d2" />
 
 
 ## Features
