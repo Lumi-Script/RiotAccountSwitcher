@@ -2,7 +2,8 @@
 
 A sleek TypeScript + Node.js (Electron + React) account switcher for Riot Games / League of Legends, referencing TcNoAccSwitcher's session-swapping approach.
 
-<img width="3008" height="1408" alt="Banner" src="https://github.com/user-attachments/assets/533fee0d-8ce1-4ebe-9e14-3413f8f911c1" />
+<img width="3008" height="1408" alt="Banner" src="https://github.com/user-attachments/assets/a7f62144-aebb-46bd-b6e0-79329c61df64" />
+
 
 ## Features
 
