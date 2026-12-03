@@ -1,4 +1,4 @@
-import type { RiotSwitcherAPI } from '../electron/preload';
+import type { RiotSwitcherAPI } from './api/tauriBridge';
 
 declare global {
   interface Window {
