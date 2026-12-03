@@ -1,0 +1,119 @@
+name: Build & Sign Windows Installer (Reusable)
+
+on:
+  workflow_call:
+    inputs:
+      is_release:
+        type: boolean
+        default: false
+      release_tag:
+        type: string
+        default: ''
+      require_main_branch:
+        type: boolean
+        default: false
+    outputs:
+      tag-name:
+        description: 'Resolved release tag name'
+        value: ${{ jobs.build.outputs.tag-name }}
+      signed:
+        description: 'Whether the installer was signed by SignPath'
+        value: ${{ jobs.sign.outputs.signed || 'false' }}
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    name: Build Unsigned Windows Installer
+    runs-on: windows-latest
+    outputs:
+      artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+      tag-name: ${{ steps.release-meta.outputs.tag-name }}
+      should-release: ${{ steps.release-meta.outputs.should-release }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ inputs.require_main_branch && '0' || '1' }}
+
+      - name: Verify tagged commit is on main
+        if: inputs.require_main_branch
+        shell: bash
+        run: |
+          git fetch origin +refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "${{ github.sha }}" refs/remotes/origin/main; then
+            echo "::error::Tag '${{ inputs.release_tag }}' does not point to a commit on main."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build Electron & Unsigned Windows NSIS Installer
+        run: npm run dist:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Upload unsigned installer artifact
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-windows-installer
+          path: release/RiotAccountSwitcher-Setup-*.exe
+          if-no-files-found: error
+
+      - name: Determine release metadata
+        id: release-meta
+        shell: pwsh
+        run: |
+          $isRelease = "${{ inputs.is_release }}".ToLower()
+          "should-release=$isRelease" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+          if ("${{ inputs.release_tag }}".Trim() -ne "") {
+            $tagName = "${{ inputs.release_tag }}".Trim()
+          } else {
+            $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+            $tagName = "v$($pkg.version)"
+          }
+          "tag-name=$tagName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+  sign:
+    name: Sign Installer with SignPath
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' && vars.SIGNPATH_ORGANIZATION_ID != '' && (needs.build.outputs.should-release == 'true' || vars.SIGNPATH_ENABLE_TEST_SIGNING == 'true')
+    outputs:
+      signed: ${{ steps.signpath.outcome == 'success' && 'true' || 'false' }}
+
+    steps:
+      - name: Submit signing request to SignPath
+        id: signpath
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'riot-account-switcher' }}
+          signing-policy-slug: ${{ needs.build.outputs.should-release == 'true' && 'release-signing' || 'test-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'windows-installer' }}
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: ./signed-release
+
+      - name: Upload signed installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RiotAccountSwitcher-Windows-Installer-Signed
+          path: signed-release/*.exe
+          if-no-files-found: error
