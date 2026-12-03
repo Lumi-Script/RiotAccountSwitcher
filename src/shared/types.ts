@@ -49,6 +49,7 @@ export interface AppSettings {
   closeAppOnSwitch: boolean;
   syncOutgoingTokens: boolean;
   killValorantAndLoR: boolean;
+  autoCheckUpdates: boolean;
 }
 
 export interface AppStateSnapshot {
@@ -105,4 +106,27 @@ export interface ShortcutResult {
   message: string;
   shortcutPath?: string;
   icoPath?: string;
+}
+
+export interface UpdateInfo {
+  updateAvailable: boolean;
+  currentVersion: string;
+  latestVersion: string;
+  tagName: string;
+  releaseName: string;
+  tagNotes: string;
+  publishedAt?: string;
+  releaseUrl: string;
+  installerUrl?: string;
+  installerName?: string;
+  installerSize?: number;
+  error?: string;
+}
+
+export interface UpdateDownloadProgress {
+  phase: 'downloading' | 'launching' | 'error';
+  percent: number;
+  downloadedBytes: number;
+  totalBytes: number;
+  message?: string;
 }

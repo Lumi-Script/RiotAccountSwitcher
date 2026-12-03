@@ -10,6 +10,11 @@ import type {
 } from '../src/shared/types';
 import { isRasterizing, rasterizeToPngSizes } from './imageRenderer';
 import { RiotSwitcherEngine } from './riotSwitcher';
+import {
+  checkForUpdates,
+  downloadAndInstallUpdate,
+  openExternalUrl,
+} from './updaterService';
 
 app.setName('RiotAccSwitcher');
 
@@ -265,6 +270,22 @@ async function bootstrap(): Promise<void> {
     mainWindow?.close();
   });
 
+  ipcMain.handle('updater:getVersion', () => app.getVersion());
+
+  ipcMain.handle('updater:check', () => checkForUpdates());
+
+  ipcMain.handle(
+    'updater:install',
+    (_e, installerUrl: string, installerName?: string) =>
+      downloadAndInstallUpdate(installerUrl, installerName, (progress) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('updater:progress', progress);
+        }
+      })
+  );
+
+  ipcMain.handle('updater:openUrl', (_e, url: string) => openExternalUrl(url));
+
   app.on('window-all-closed', () => {
     if (process.platform !== 'darwin' && !isRasterizing()) {
       app.quit();
@@ -272,6 +293,22 @@ async function bootstrap(): Promise<void> {
   });
 
   await createMainWindow();
+
+  // Only check for updates when launched directly (never in --switch shortcut mode) and enabled in settings
+  mainWindow?.webContents.once('did-finish-load', () => {
+    setTimeout(() => {
+      void engine.getStateSnapshot().then((snapshot) => {
+        if (!snapshot.settings.autoCheckUpdates) {
+          return;
+        }
+        return checkForUpdates().then((info) => {
+          if (info.updateAvailable && !info.error && mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send('updater:available', info);
+          }
+        });
+      });
+    }, 600);
+  });
 }
 
 void bootstrap();

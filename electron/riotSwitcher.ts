@@ -64,6 +64,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   closeAppOnSwitch: false,
   syncOutgoingTokens: true,
   killValorantAndLoR: true,
+  autoCheckUpdates: true,
 };
 
 async function pathExists(target: string): Promise<boolean> {

@@ -16,6 +16,7 @@ import {
 import { AccountCard } from './components/AccountCard';
 import { AccountModal } from './components/AccountModal';
 import { SettingsModal } from './components/SettingsModal';
+import { UpdateModal } from './components/UpdateModal';
 import { getRankDataUrl } from './shared/ranks';
 import type {
   AccountProfile,
@@ -24,6 +25,8 @@ import type {
   LaunchTarget,
   SaveAccountPayload,
   UpdateAccountPayload,
+  UpdateDownloadProgress,
+  UpdateInfo,
 } from './shared/types';
 
 interface ToastState {
@@ -42,6 +45,10 @@ export const App: React.FC = () => {
   >(null);
   const [editingAccount, setEditingAccount] = useState<AccountProfile | undefined>();
   const [showSettings, setShowSettings] = useState(false);
+  const [appVersion, setAppVersion] = useState('1.0.0');
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  const [updateProgress, setUpdateProgress] = useState<UpdateDownloadProgress | null>(null);
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
 
   const showToast = useCallback((kind: ToastState['kind'], text: string) => {
     const id = Date.now();
@@ -59,6 +66,20 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     void refreshState();
+    void window.riotSwitcher.getAppVersion().then(setAppVersion).catch(() => {});
+
+    const unsubAvailable = window.riotSwitcher.onUpdateAvailable((info) => {
+      setUpdateProgress(null);
+      setUpdateInfo(info);
+    });
+    const unsubProgress = window.riotSwitcher.onUpdateProgress((progress) => {
+      setUpdateProgress(progress);
+    });
+
+    return () => {
+      unsubAvailable();
+      unsubProgress();
+    };
   }, [refreshState]);
 
   // Poll live Riot Client login state while adding an account or periodically in background
@@ -225,6 +246,35 @@ export const App: React.FC = () => {
     await window.riotSwitcher.updateSettings(partial);
     await refreshState();
     showToast('success', 'Settings saved.');
+  };
+
+  const handleManualCheckUpdates = async () => {
+    setCheckingUpdates(true);
+    try {
+      const info = await window.riotSwitcher.checkForUpdates();
+      if (info.error) {
+        showToast('error', `Update check failed: ${info.error}`);
+      } else if (info.updateAvailable) {
+        setShowSettings(false);
+        setUpdateProgress(null);
+        setUpdateInfo(info);
+      } else {
+        showToast('info', `You are on the latest version (v${info.currentVersion}).`);
+      }
+    } finally {
+      setCheckingUpdates(false);
+    }
+  };
+
+  const handleInstallUpdate = async (info: UpdateInfo) => {
+    if (!info.installerUrl) return;
+    const res = await window.riotSwitcher.installUpdate(
+      info.installerUrl,
+      info.installerName
+    );
+    if (!res.ok) {
+      showToast('error', res.message);
+    }
   };
 
   if (!state) {
@@ -454,8 +504,23 @@ export const App: React.FC = () => {
         <SettingsModal
           settings={state.settings}
           dataDir={state.dataDir}
+          appVersion={appVersion}
+          checkingUpdates={checkingUpdates}
+          onCheckUpdates={handleManualCheckUpdates}
           onClose={() => setShowSettings(false)}
           onSave={handleSaveSettings}
+        />
+      )}
+
+      {updateInfo && (
+        <UpdateModal
+          info={updateInfo}
+          progress={updateProgress}
+          onClose={() => {
+            setUpdateInfo(null);
+            setUpdateProgress(null);
+          }}
+          onInstall={handleInstallUpdate}
         />
       )}
 

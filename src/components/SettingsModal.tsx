@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { FolderOpen, Search, X } from 'lucide-react';
+import { FolderOpen, RefreshCw, Search, X } from 'lucide-react';
 import type { AppSettings, LaunchTarget } from '../shared/types';
 
 interface SettingsModalProps {
   settings: AppSettings;
   dataDir: string;
+  appVersion: string;
+  checkingUpdates: boolean;
+  onCheckUpdates: () => Promise<void>;
   onClose: () => void;
   onSave: (partial: Partial<AppSettings>) => Promise<void>;
 }
@@ -12,6 +15,9 @@ interface SettingsModalProps {
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   settings,
   dataDir,
+  appVersion,
+  checkingUpdates,
+  onCheckUpdates,
   onClose,
   onSave,
 }) => {
@@ -22,6 +28,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [closeAppOnSwitch, setCloseAppOnSwitch] = useState(settings.closeAppOnSwitch);
   const [syncOutgoingTokens, setSyncOutgoingTokens] = useState(settings.syncOutgoingTokens);
   const [killValorantAndLoR, setKillValorantAndLoR] = useState(settings.killValorantAndLoR);
+  const [autoCheckUpdates, setAutoCheckUpdates] = useState(settings.autoCheckUpdates);
 
   const handleBrowse = async () => {
     const selected = await window.riotSwitcher.browseRiotExe();
@@ -36,6 +43,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       closeAppOnSwitch,
       syncOutgoingTokens,
       killValorantAndLoR,
+      autoCheckUpdates,
     });
     onClose();
   };
@@ -123,6 +131,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             />
           </label>
 
+          <label className="toggle-row" style={{ cursor: 'pointer' }}>
+            <div className="toggle-info">
+              <strong>Automatically Check for Updates on Launch</strong>
+              <span>
+                Prompts with version details and tag notes when opened directly.
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={autoCheckUpdates}
+              onChange={(e) => setAutoCheckUpdates(e.target.checked)}
+            />
+          </label>
+
           <div className="toggle-row">
             <div className="toggle-info">
               <strong>Storage Directory</strong>
@@ -135,6 +157,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             >
               <FolderOpen size={14} />
               Open Folder
+            </button>
+          </div>
+
+          <div className="toggle-row">
+            <div className="toggle-info">
+              <strong>App Version (v{appVersion})</strong>
+              <span>Check GitHub releases and git tag notes for newer versions.</span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-cyan"
+              disabled={checkingUpdates}
+              onClick={() => void onCheckUpdates()}
+            >
+              <RefreshCw size={14} className={checkingUpdates ? 'spin' : ''} />
+              {checkingUpdates ? 'Checking...' : 'Check for Updates'}
             </button>
           </div>
         </div>

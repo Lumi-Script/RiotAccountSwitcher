@@ -8,6 +8,8 @@ import type {
   ShortcutResult,
   SwitchResult,
   UpdateAccountPayload,
+  UpdateDownloadProgress,
+  UpdateInfo,
 } from '../src/shared/types';
 
 export interface RiotSwitcherAPI {
@@ -34,6 +36,17 @@ export interface RiotSwitcherAPI {
     accountId: string
   ) => Promise<{ ok: boolean; message: string }>;
   createDesktopShortcut: (accountId: string) => Promise<ShortcutResult>;
+  getAppVersion: () => Promise<string>;
+  checkForUpdates: () => Promise<UpdateInfo>;
+  installUpdate: (
+    installerUrl: string,
+    installerName?: string
+  ) => Promise<{ ok: boolean; message: string }>;
+  openExternalUrl: (url: string) => Promise<void>;
+  onUpdateAvailable: (callback: (info: UpdateInfo) => void) => () => void;
+  onUpdateProgress: (
+    callback: (progress: UpdateDownloadProgress) => void
+  ) => () => void;
   windowMinimize: () => Promise<void>;
   windowMaximize: () => Promise<void>;
   windowClose: () => Promise<void>;
@@ -57,6 +70,25 @@ const api: RiotSwitcherAPI = {
     ipcRenderer.invoke('account:refreshLive', accountId),
   createDesktopShortcut: (accountId) =>
     ipcRenderer.invoke('account:createShortcut', accountId),
+  getAppVersion: () => ipcRenderer.invoke('updater:getVersion'),
+  checkForUpdates: () => ipcRenderer.invoke('updater:check'),
+  installUpdate: (installerUrl, installerName) =>
+    ipcRenderer.invoke('updater:install', installerUrl, installerName),
+  openExternalUrl: (url) => ipcRenderer.invoke('updater:openUrl', url),
+  onUpdateAvailable: (callback) => {
+    const handler = (_event: Electron.IpcRendererEvent, info: UpdateInfo) =>
+      callback(info);
+    ipcRenderer.on('updater:available', handler);
+    return () => ipcRenderer.removeListener('updater:available', handler);
+  },
+  onUpdateProgress: (callback) => {
+    const handler = (
+      _event: Electron.IpcRendererEvent,
+      progress: UpdateDownloadProgress
+    ) => callback(progress);
+    ipcRenderer.on('updater:progress', handler);
+    return () => ipcRenderer.removeListener('updater:progress', handler);
+  },
   windowMinimize: () => ipcRenderer.invoke('window:minimize'),
   windowMaximize: () => ipcRenderer.invoke('window:maximize'),
   windowClose: () => ipcRenderer.invoke('window:close'),
