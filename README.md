@@ -2,6 +2,9 @@
 
 A sleek Windows account switcher for Riot Games / League of Legends built with **Tauri v2 (Rust + WebView2)** and **React + TypeScript**, referencing TcNoAccSwitcher's session-swapping approach.
 
+<img width="2752" height="1536" alt="Banner" src="https://github.com/user-attachments/assets/6c9a3ee6-1120-4886-91c2-023b481771d2" />
+
+
 ## Features
 
 - **Add New Account**: Closes running Riot/League executables, clears live auth files (`RiotGamesPrivateSettings.yaml`, `Cookies`, `Sessions`), opens a fresh Riot Client for login, auto-detects when login completes (`GameName#TAG`, region, PUUID), and lets you customize the name & logo before saving.
