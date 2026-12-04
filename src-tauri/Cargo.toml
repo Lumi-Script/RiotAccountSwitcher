@@ -1,0 +1,31 @@
+[package]
+name = "riot-acc-switcher"
+version = "1.1.0"
+description = "Sleek Riot Games / League of Legends account switcher with desktop shortcuts and customizable logos"
+authors = ["Lumi-Script"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "riot_acc_switcher_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.5", features = [] }
+
+[dependencies]
+tauri = { version = "2.10", features = [] }
+tauri-plugin-dialog = "2.6"
+tauri-plugin-single-instance = "2.3"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "fs"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "stream"] }
+semver = "1.0"
+base64 = "0.22"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["clock"] }
+resvg = "0.50"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "ico", "gif", "bmp"] }
+ico = "0.6"

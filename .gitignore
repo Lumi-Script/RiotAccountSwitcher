@@ -10,7 +10,10 @@ resources/
 build/
 .vite/
 *.tsbuildinfo
-notes.md
+
+# Tauri / Rust build artifacts
+src-tauri/target/
+src-tauri/gen/
 
 # Logs
 logs/

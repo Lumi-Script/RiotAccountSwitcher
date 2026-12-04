@@ -294,15 +294,20 @@ export const App: React.FC = () => {
   return (
     <div className="app-shell">
       {/* Custom Frameless Titlebar */}
-      <header className="titlebar">
-        <div className="titlebar-brand">
+      <header className="titlebar" data-tauri-drag-region>
+        <div className="titlebar-brand" data-tauri-drag-region>
           <img
             className="titlebar-logo"
             src={getRankDataUrl('challenger')}
             alt="Riot Account Switcher"
+            data-tauri-drag-region
           />
-          <span className="titlebar-title">Riot Account Switcher</span>
-          <span className="titlebar-tag">{state.accounts.length} Saved</span>
+          <span className="titlebar-title" data-tauri-drag-region>
+            Riot Account Switcher
+          </span>
+          <span className="titlebar-tag" data-tauri-drag-region>
+            {state.accounts.length} Saved
+          </span>
         </div>
 
         <div className="titlebar-controls">
