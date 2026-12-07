@@ -47,3 +47,9 @@ jobs:
           name: Riot Account Switcher ${{ needs.build-and-sign.outputs.tag-name }}
           generate_release_notes: true
           files: release-assets/*.exe
+
+  deploy-web:
+    name: Sync & Deploy Website
+    needs: publish-release
+    uses: ./.github/workflows/_deploy-web.yml
+    secrets: inherit

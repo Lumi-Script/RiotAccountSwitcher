@@ -1,0 +1,49 @@
+{
+  "syncedAt": "2026-12-07T17:28:56.429Z",
+  "latest": {
+    "version": "v1.1.0",
+    "downloadUrl": "https://github.com/Lumi-Script/RiotAccountSwitcher/releases/download/v1.1.0/Riot.Account.Switcher_1.1.0_x64-setup.exe",
+    "releaseUrl": "https://github.com/Lumi-Script/RiotAccountSwitcher/releases/tag/v1.1.0",
+    "sizeLabel": "4.9 MB",
+    "publishedAt": "2026-12-04T00:54:25Z"
+  },
+  "releases": [
+    {
+      "version": "v1.1.0",
+      "tag": "WebView2 Rewrite",
+      "summary": "Improved performance (uses ~5MB RAM, opens client fully to Riot screen in ~8S instead of 15s), reduced installer size (5MB instead of 75MB)",
+      "highlights": [],
+      "publishedAt": "2026-12-04T00:54:25Z",
+      "releaseUrl": "https://github.com/Lumi-Script/RiotAccountSwitcher/releases/tag/v1.1.0",
+      "downloadUrl": "https://github.com/Lumi-Script/RiotAccountSwitcher/releases/download/v1.1.0/Riot.Account.Switcher_1.1.0_x64-setup.exe",
+      "sizeLabel": "4.9 MB",
+      "prerelease": false
+    },
+    {
+      "version": "v1.0.1",
+      "tag": "Release version 1.0.1",
+      "summary": "Auto update checker added, enabled by default. Togglable in settings. Prompts user when new update is found.",
+      "highlights": [],
+      "publishedAt": "2026-12-03T20:40:09Z",
+      "releaseUrl": "https://github.com/Lumi-Script/RiotAccountSwitcher/releases/tag/v1.0.1",
+      "downloadUrl": "https://github.com/Lumi-Script/RiotAccountSwitcher/releases/download/v1.0.1/RiotAccountSwitcher-Setup-1.0.1.exe",
+      "sizeLabel": "76.7 MB",
+      "prerelease": false
+    },
+    {
+      "version": "v1.0.0",
+      "tag": "Riot Account Switcher v1.0.0",
+      "summary": "Release v1.0.0 published via GitHub Releases.",
+      "highlights": [
+        "One-click Riot / League of Legends account switching with multi-stage process closer and session/registry swapping",
+        "Fresh Riot Client onboarding with automatic JWT session detection",
+        "Customisable account names and logos (11 League rank emblems + custom image upload)",
+        "Native Windows Desktop shortcuts named after each account with generated .ico logos",
+        "Windows NSIS .exe installer packaging and GitHub Actions release workflow"
+      ],
+      "publishedAt": "2026-12-04T07:04:06+11:00",
+      "releaseUrl": "https://github.com/Lumi-Script/RiotAccountSwitcher/releases/tag/v1.0.0",
+      "prerelease": false
+    }
+  ]
+}

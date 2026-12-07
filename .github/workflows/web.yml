@@ -1,0 +1,26 @@
+name: Deploy Website
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'web/**'
+      - '.github/workflows/web.yml'
+      - '.github/workflows/_deploy-web.yml'
+
+  release:
+    types:
+      - published
+      - edited
+      - deleted
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-web:
+    uses: ./.github/workflows/_deploy-web.yml
+    secrets: inherit

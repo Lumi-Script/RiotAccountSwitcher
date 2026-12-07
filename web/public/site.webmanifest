@@ -1,0 +1,16 @@
+{
+  "name": "Riot Account Switcher",
+  "short_name": "Riot Switcher",
+  "description": "Fast, open-source Windows account switcher for Riot Games and League of Legends.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070a10",
+  "theme_color": "#070a10",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

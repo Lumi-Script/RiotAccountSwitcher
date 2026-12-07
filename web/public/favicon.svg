@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#f0b849" stop-opacity="0.32"/>
+      <stop offset="65%" stop-color="#10253a" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#070a10" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="bright" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7cf3ff"/>
+      <stop offset="55%" stop-color="#f0b849"/>
+      <stop offset="100%" stop-color="#1e90c9"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7cf3ff"/>
+      <stop offset="50%" stop-color="#1e90c9"/>
+      <stop offset="100%" stop-color="#0d3559"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)" stroke="url(#bright)" stroke-width="4"/>
+  <path d="M92 60 L82 28 L108 46 L128 16 L148 46 L174 28 L164 60 Z" fill="url(#bright)" stroke="#7cf3ff" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M128 50 L186 76 L178 154 L128 214 L78 154 L70 76 Z" fill="#10253a" stroke="url(#bright)" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="128,84 156,128 128,176 100,128" fill="url(#gem)" stroke="#d9fbff" stroke-width="2.5"/>
+  <polygon points="128,100 142,128 128,156 114,128" fill="#a8f8ff" opacity="0.9"/>
+</svg>

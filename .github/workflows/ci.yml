@@ -6,12 +6,14 @@ on:
       - '**'
     paths-ignore:
       - 'docs/**'
+      - 'web/**'
       - '**.md'
       - '.gitignore'
 
   pull_request:
     paths-ignore:
       - 'docs/**'
+      - 'web/**'
       - '**.md'
       - '.gitignore'
 
