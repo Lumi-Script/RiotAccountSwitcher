@@ -6,6 +6,7 @@ import type {
   CustomImageInput,
   DetectedRiotSession,
   LaunchTarget,
+  RankEmblemGame,
   RankTier,
 } from '../shared/types';
 import { LogoBadge } from './LogoBadge';
@@ -16,6 +17,7 @@ interface AccountModalProps {
   initialAccount?: AccountProfile;
   detectedSession: DetectedRiotSession;
   defaultLaunchTarget: LaunchTarget;
+  rankEmblemGame: RankEmblemGame;
   busy: boolean;
   onCancel: () => void;
   onSaveNew: (payload: {
@@ -40,6 +42,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   initialAccount,
   detectedSession,
   defaultLaunchTarget,
+  rankEmblemGame,
   busy,
   onCancel,
   onSaveNew,
@@ -54,7 +57,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     initialAccount?.launchTarget || defaultLaunchTarget
   );
   const [logo, setLogo] = useState<AccountLogo>(
-    initialAccount?.logo || { type: 'rank', rank: 'gold' }
+    initialAccount?.logo || {
+      type: 'rank',
+      rank: rankEmblemGame === 'valorant' ? 'valGold' : 'gold',
+    }
   );
   const [customImageSource, setCustomImageSource] = useState<CustomImageInput | undefined>();
   const [customPreviewUrl, setCustomPreviewUrl] = useState<string | undefined>(
@@ -211,6 +217,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
           <LogoPicker
             logo={logo}
+            rankEmblemGame={rankEmblemGame}
             customPreviewUrl={customPreviewUrl}
             onSelectRank={handleSelectRank}
             onSelectCustom={handleSelectCustom}

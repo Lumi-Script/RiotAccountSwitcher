@@ -14,6 +14,30 @@ pub enum RankTier {
     Master,
     Grandmaster,
     Challenger,
+    ValUnranked,
+    ValIron,
+    ValBronze,
+    ValSilver,
+    ValGold,
+    ValPlatinum,
+    ValDiamond,
+    ValAscendant,
+    ValImmortal,
+    ValRadiant,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RankEmblemGame {
+    League,
+    Valorant,
+    Both,
+}
+
+impl Default for RankEmblemGame {
+    fn default() -> Self {
+        Self::League
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -106,6 +130,8 @@ pub struct AppSettings {
     pub kill_valorant_and_lor: bool,
     #[serde(default = "default_true")]
     pub auto_check_updates: bool,
+    #[serde(default)]
+    pub rank_emblem_game: RankEmblemGame,
 }
 
 impl Default for AppSettings {
@@ -117,6 +143,7 @@ impl Default for AppSettings {
             sync_outgoing_tokens: true,
             kill_valorant_and_lor: true,
             auto_check_updates: true,
+            rank_emblem_game: RankEmblemGame::League,
         }
     }
 }
@@ -130,6 +157,7 @@ pub struct PartialAppSettings {
     pub sync_outgoing_tokens: Option<bool>,
     pub kill_valorant_and_lor: Option<bool>,
     pub auto_check_updates: Option<bool>,
+    pub rank_emblem_game: Option<RankEmblemGame>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

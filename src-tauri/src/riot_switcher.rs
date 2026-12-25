@@ -886,6 +886,9 @@ impl RiotSwitcherEngine {
         if let Some(v) = partial.auto_check_updates {
             db.settings.auto_check_updates = v;
         }
+        if let Some(v) = partial.rank_emblem_game {
+            db.settings.rank_emblem_game = v;
+        }
         self.save_db(&db)?;
         Ok(db.settings)
     }

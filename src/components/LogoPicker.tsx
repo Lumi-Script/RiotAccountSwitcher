@@ -1,10 +1,21 @@
 import React, { useState } from 'react';
 import { ImagePlus, Sparkles } from 'lucide-react';
-import { getRankDataUrl, RANK_LIST } from '../shared/ranks';
-import type { AccountLogo, CustomImageInput, RankTier } from '../shared/types';
+import {
+  getRankDataUrl,
+  LEAGUE_RANK_LIST,
+  VALORANT_RANK_LIST,
+  type RankMeta,
+} from '../shared/ranks';
+import type {
+  AccountLogo,
+  CustomImageInput,
+  RankEmblemGame,
+  RankTier,
+} from '../shared/types';
 
 interface LogoPickerProps {
   logo: AccountLogo;
+  rankEmblemGame: RankEmblemGame;
   customPreviewUrl?: string;
   onSelectRank: (rank: RankTier) => void;
   onSelectCustom: (source: CustomImageInput, previewUrl: string) => void;
@@ -12,6 +23,7 @@ interface LogoPickerProps {
 
 export const LogoPicker: React.FC<LogoPickerProps> = ({
   logo,
+  rankEmblemGame,
   customPreviewUrl,
   onSelectRank,
   onSelectCustom,
@@ -36,26 +48,65 @@ export const LogoPicker: React.FC<LogoPickerProps> = ({
     reader.readAsDataURL(file);
   };
 
+  const rankGroups: Array<{ key: string; heading: string; list: RankMeta[] }> = [];
+  if (rankEmblemGame === 'league' || rankEmblemGame === 'both') {
+    rankGroups.push({
+      key: 'league',
+      heading: 'League of Legends',
+      list: LEAGUE_RANK_LIST,
+    });
+  }
+  if (rankEmblemGame === 'valorant' || rankEmblemGame === 'both') {
+    rankGroups.push({
+      key: 'valorant',
+      heading: 'Valorant',
+      list: VALORANT_RANK_LIST,
+    });
+  }
+
+  const pickerLabel =
+    rankEmblemGame === 'valorant'
+      ? 'Account Logo (Valorant Rank or Custom Image)'
+      : rankEmblemGame === 'both'
+        ? 'Account Logo (Rank Emblem or Custom Image)'
+        : 'Account Logo (League Rank or Custom Image)';
+
   return (
     <div className="field">
-      <label>Account Logo (League Rank or Custom Image)</label>
-      <div className="rank-grid">
-        {RANK_LIST.map((rank) => {
-          const selected = logo.type === 'rank' && logo.rank === rank.id;
-          return (
-            <button
-              key={rank.id}
-              type="button"
-              className={`rank-option ${selected ? 'selected' : ''}`}
-              onClick={() => onSelectRank(rank.id)}
-              title={rank.label}
-            >
-              <img src={getRankDataUrl(rank.id)} alt={rank.label} draggable={false} />
-              <span>{rank.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      <label>{pickerLabel}</label>
+
+      {rankGroups.map((group) => (
+        <div key={group.key} className="rank-group">
+          {rankGroups.length > 1 && (
+            <div className="rank-group-label">{group.heading}</div>
+          )}
+          <div className="rank-grid">
+            {group.list.map((rank) => {
+              const selected = logo.type === 'rank' && logo.rank === rank.id;
+              return (
+                <button
+                  key={rank.id}
+                  type="button"
+                  className={`rank-option ${selected ? 'selected' : ''}`}
+                  onClick={() => onSelectRank(rank.id)}
+                  title={
+                    rank.game === 'valorant'
+                      ? `${rank.label} (Valorant)`
+                      : `${rank.label} (League)`
+                  }
+                >
+                  <img
+                    src={getRankDataUrl(rank.id)}
+                    alt={rank.label}
+                    draggable={false}
+                  />
+                  <span>{rank.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
 
       <div
         className="custom-upload-box"

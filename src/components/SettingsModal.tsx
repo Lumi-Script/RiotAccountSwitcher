@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FolderOpen, RefreshCw, Search, X } from 'lucide-react';
-import type { AppSettings, LaunchTarget } from '../shared/types';
+import type { AppSettings, LaunchTarget, RankEmblemGame } from '../shared/types';
 
 interface SettingsModalProps {
   settings: AppSettings;
@@ -29,6 +29,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [syncOutgoingTokens, setSyncOutgoingTokens] = useState(settings.syncOutgoingTokens);
   const [killValorantAndLoR, setKillValorantAndLoR] = useState(settings.killValorantAndLoR);
   const [autoCheckUpdates, setAutoCheckUpdates] = useState(settings.autoCheckUpdates);
+  const [rankEmblemGame, setRankEmblemGame] = useState<RankEmblemGame>(
+    settings.rankEmblemGame ?? 'league'
+  );
 
   const handleBrowse = async () => {
     const selected = await window.riotSwitcher.browseRiotExe();
@@ -44,6 +47,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       syncOutgoingTokens,
       killValorantAndLoR,
       autoCheckUpdates,
+      rankEmblemGame,
     });
     onClose();
   };
@@ -88,6 +92,33 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <option value="league">Launch League of Legends Directly</option>
               <option value="riot">Launch Riot Client</option>
             </select>
+          </div>
+
+          <div className="toggle-row">
+            <div className="toggle-info">
+              <strong>Ranked Emblems</strong>
+              <span>
+                Choose which game&apos;s ranked emblems appear in the account logo picker.
+              </span>
+            </div>
+            <div className="segmented-control" role="radiogroup" aria-label="Ranked Emblems">
+              {(['league', 'valorant', 'both'] as RankEmblemGame[]).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={rankEmblemGame === option}
+                  className={`segmented-btn ${rankEmblemGame === option ? 'active' : ''}`}
+                  onClick={() => setRankEmblemGame(option)}
+                >
+                  {option === 'league'
+                    ? 'League'
+                    : option === 'valorant'
+                      ? 'Valorant'
+                      : 'Both'}
+                </button>
+              ))}
+            </div>
           </div>
 
           <label className="toggle-row" style={{ cursor: 'pointer' }}>

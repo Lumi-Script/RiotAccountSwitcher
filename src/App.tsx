@@ -435,7 +435,7 @@ export const App: React.FC = () => {
             </h2>
             <p>
               {state.accounts.length === 0
-                ? 'Click "Add Account" to open a fresh Riot Client for login, customize your account name and League rank or custom logo, and switch between accounts with one click or a Desktop shortcut.'
+                ? 'Click "Add Account" to open a fresh Riot Client for login, customize your account name and rank emblem or custom logo, and switch between accounts with one click or a Desktop shortcut.'
                 : 'Try clearing your search filter to see all saved Riot accounts.'}
             </p>
             {state.accounts.length === 0 && (
@@ -498,6 +498,7 @@ export const App: React.FC = () => {
           initialAccount={editingAccount}
           detectedSession={state.detectedSession}
           defaultLaunchTarget={state.settings.defaultLaunchTarget}
+          rankEmblemGame={state.settings.rankEmblemGame ?? 'league'}
           busy={busy}
           onCancel={handleCancelModal}
           onSaveNew={handleSaveNewAccount}

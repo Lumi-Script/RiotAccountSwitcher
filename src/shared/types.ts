@@ -9,7 +9,19 @@ export type RankTier =
   | 'diamond'
   | 'master'
   | 'grandmaster'
-  | 'challenger';
+  | 'challenger'
+  | 'valUnranked'
+  | 'valIron'
+  | 'valBronze'
+  | 'valSilver'
+  | 'valGold'
+  | 'valPlatinum'
+  | 'valDiamond'
+  | 'valAscendant'
+  | 'valImmortal'
+  | 'valRadiant';
+
+export type RankEmblemGame = 'league' | 'valorant' | 'both';
 
 export type AccountLogo =
   | { type: 'rank'; rank: RankTier }
@@ -50,6 +62,7 @@ export interface AppSettings {
   syncOutgoingTokens: boolean;
   killValorantAndLoR: boolean;
   autoCheckUpdates: boolean;
+  rankEmblemGame: RankEmblemGame;
 }
 
 export interface AppStateSnapshot {

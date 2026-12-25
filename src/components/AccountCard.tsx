@@ -48,10 +48,13 @@ export const AccountCard: React.FC<AccountCardProps> = ({
 }) => {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const logoLabel =
-    account.logo.type === 'rank'
-      ? RANK_MAP[account.logo.rank]?.label ?? 'Rank'
-      : 'Custom Logo';
+  const rankMeta =
+    account.logo.type === 'rank' ? RANK_MAP[account.logo.rank] : undefined;
+  const logoLabel = rankMeta
+    ? rankMeta.game === 'valorant'
+      ? `${rankMeta.label} (Valorant)`
+      : rankMeta.label
+    : 'Custom Logo';
 
   return (
     <div className={`account-card ${isActive ? 'active' : ''}`}>
